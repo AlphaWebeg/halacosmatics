@@ -356,3 +356,6 @@ $$;
 GRANT EXECUTE ON FUNCTION place_order(TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, TEXT, JSONB) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION lookup_order(TEXT, TEXT) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION report_vodafone_transfer(TEXT, TEXT) TO anon, authenticated;
+
+-- Force PostgREST API schema cache refresh immediately
+NOTIFY pgrst, 'reload schema';
