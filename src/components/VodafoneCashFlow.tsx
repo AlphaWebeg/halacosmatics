@@ -18,7 +18,7 @@ export default function VodafoneCashFlow({ order, walletNumber, instructionsAr, 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const cleanWallet = (walletNumber || '01000000000').replace(/\D/g, '');
+  const cleanWallet = (walletNumber || '01004644456').replace(/\D/g, '');
   const ussd = `*9*7*${cleanWallet}*${order.total}#`;
 
   const copy = async (text: string) => {

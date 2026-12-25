@@ -173,7 +173,7 @@ export default function Home() {
     { key: 'body', ar: 'الجسم', en: 'Body' },
   ] as const;
 
-  const waHref = `https://wa.me/${(settings.contact.whatsapp || '201000000000').replace(/\D/g, '')}`;
+  const waHref = `https://wa.me/${(settings.contact.whatsapp || '201004644456').replace(/\D/g, '')}`;
 
   return (
     <div ref={rootRef}>

@@ -13,7 +13,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
-  const wa = (settings.contact.whatsapp || '').replace(/\D/g, '') || '201000000000';
+  const wa = (settings.contact.whatsapp || '').replace(/\D/g, '') || '201004644456';
   const waHref = `https://wa.me/${wa}?text=${encodeURIComponent(L('مرحباً هالة كوزماتكس، حابة أستفسر عن المنتجات', 'Hello Hala Cosmetics, I would like to ask about your products'))}`;
 
   const navItems = [

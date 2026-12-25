@@ -45,8 +45,8 @@ export const DEFAULT_SETTINGS: Settings = {
     instagram: 'https://www.instagram.com/hala_elkdy/',
   },
   contact: {
-    whatsapp: '201000000000',
-    vodafone_wallet: '01000000000',
+    whatsapp: '201004644456',
+    vodafone_wallet: '01004644456',
     support_hours_ar: 'يومياً من ١٠ صباحاً حتى ١٠ مساءً',
     support_hours_en: 'Daily, 10 AM – 10 PM',
   },

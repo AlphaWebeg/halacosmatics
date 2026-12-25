@@ -88,7 +88,7 @@ export default function CheckoutPage() {
   };
 
   if (createdOrder) {
-    const wa = (settings.contact.whatsapp || '201000000000').replace(/\D/g, '');
+    const wa = (settings.contact.whatsapp || '201004644456').replace(/\D/g, '');
     const waText = encodeURIComponent(L(`مرحباً، طلبي رقم #${createdOrder.code} بقيمة ${createdOrder.total} ج.م`, `Hello, my order is #${createdOrder.code} for ${createdOrder.total} EGP`));
 
     return (

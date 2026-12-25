@@ -80,7 +80,7 @@ export default function ProductPage() {
     ...(product.images || []).map(img => ({ type: 'image' as const, src: resolveMedia(img) })),
     ...(product.video_url ? [{ type: 'video' as const, src: resolveMedia(product.video_url) }] : []),
   ];
-  const waHref = `https://wa.me/${(settings.contact.whatsapp || '201000000000').replace(/\D/g, '')}?text=${encodeURIComponent(L(`مرحباً، عندي سؤال عن ${product.name_ar}`, `Hello, I have a question about ${product.name_en}`))}`;
+  const waHref = `https://wa.me/${(settings.contact.whatsapp || '201004644456').replace(/\D/g, '')}?text=${encodeURIComponent(L(`مرحباً، عندي سؤال عن ${product.name_ar}`, `Hello, I have a question about ${product.name_en}`))}`;
 
   const handleAdd = () => add(product, selectedVariant, qty);
   const handleBuyNow = () => {
