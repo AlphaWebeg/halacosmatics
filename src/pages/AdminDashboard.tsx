@@ -212,18 +212,43 @@ export default function AdminDashboard() {
 
   const handleAddReview = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newReview.author.trim() || !newReview.quote_ar.trim()) return;
+    if (!newReview.quote_ar.trim() && !newReview.image_url.trim()) {
+      notify('اكتبي نص التقييم أو ارفقي صورة التقييم على الأقل', 'err');
+      return;
+    }
     setBusy(true);
     try {
-      const created = await createReview({ ...newReview, product_id: null });
+      const created = await createReview({
+        ...newReview,
+        author: newReview.author.trim() || 'عميلة هالة كوزماتكس',
+        product_id: null,
+      });
       setReviews(prev => [created, ...prev]);
       setNewReview({ author: '', source: 'واتساب', quote_ar: '', quote_en: '', rating: 5, image_url: '' });
-      notify('تم إضافة التقييم');
+      notify('تم إضافة التقييم بنجاح');
       await reloadStore();
     } catch (err: any) {
       notify(err?.message || 'فشل إضافة التقييم', 'err');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleUploadReviewImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const urls = await uploadMediaFiles([file]);
+      if (urls[0]) {
+        setNewReview(prev => ({ ...prev, image_url: urls[0] }));
+        notify('تم رفع صورة التقييم بنجاح');
+      }
+    } catch (err: any) {
+      notify(err?.message || 'فشل رفع الصورة', 'err');
+    } finally {
+      setUploading(false);
+      e.target.value = '';
     }
   };
 
@@ -237,6 +262,7 @@ export default function AdminDashboard() {
         saveSetting('contact', settings.contact),
         saveSetting('commerce', settings.commerce),
         saveSetting('announcement', settings.announcement),
+        saveSetting('telegram', settings.telegram || { enabled: false, token: '', chat_id: '' }),
       ]);
       notify('تم حفظ إعدادات المتجر');
       await reloadStore();
@@ -684,15 +710,35 @@ export default function AdminDashboard() {
                       <td>
                         <strong>{o.customer_name}</strong>
                         <div className="small muted" dir="ltr">{o.customer_phone}</div>
+                        {o.customer_whatsapp && o.customer_whatsapp !== o.customer_phone && (
+                          <div className="small" style={{ color: 'var(--olive-dark)' }} dir="ltr">WA: {o.customer_whatsapp}</div>
+                        )}
                       </td>
                       <td>
                         <div className="small">{o.governorate}{o.city ? ` · ${o.city}` : ''} — {o.address}</div>
                         <div className="small muted" style={{ marginTop: 4 }}>
                           {o.items.map(it => `${it.name_ar} (${it.qty})`).join('، ')}
                         </div>
+                        {(o.sender_account || o.transfer_ref || o.transfer_receipt_url) && (
+                          <div className="small" style={{ marginTop: 6, padding: '6px 8px', background: 'var(--olive-soft)', borderRadius: 6 }}>
+                            {o.sender_account && <div><strong>المرسِل:</strong> <span dir="ltr">{o.sender_account}</span></div>}
+                            {o.transfer_ref && <div><strong>المرجع:</strong> <span dir="ltr">{o.transfer_ref}</span></div>}
+                            {o.transfer_receipt_url && (
+                              <a href={o.transfer_receipt_url} target="_blank" rel="noreferrer" style={{ color: 'var(--olive-dark)', textDecoration: 'underline' }}>
+                                عرض صورة الإيصال
+                              </a>
+                            )}
+                          </div>
+                        )}
                       </td>
                       <td><strong>{price(o.total)}</strong></td>
-                      <td>{o.payment_method === 'vodafone_cash' ? 'فودافون كاش' : 'عند الاستلام'}</td>
+                      <td>
+                        {o.payment_method === 'vodafone_cash'
+                          ? 'فودافون كاش'
+                          : o.payment_method === 'instapay'
+                            ? 'إنستاباي'
+                            : 'عند الاستلام'}
+                      </td>
                       <td><span className={`status-pill status-${o.status}`}>{o.status}</span></td>
                       <td>
                         <select
@@ -722,27 +768,49 @@ export default function AdminDashboard() {
         {tab === 'reviews' && (
           <div className="admin-editor">
             <form className="panel" onSubmit={handleAddReview}>
-              <h3 style={{ fontFamily: 'var(--font-display-ar)', fontSize: 24, marginBottom: 16 }}>إضافة رأي عميلة</h3>
-              <div className="field"><label>اسم العميلة *</label><input required value={newReview.author} onChange={e => setNewReview({ ...newReview, author: e.target.value })} /></div>
-              <div className="field"><label>المصدر</label><input value={newReview.source} onChange={e => setNewReview({ ...newReview, source: e.target.value })} placeholder="واتساب / فيسبوك" /></div>
-              <div className="field"><label>الرأي بالعربي *</label><textarea required value={newReview.quote_ar} onChange={e => setNewReview({ ...newReview, quote_ar: e.target.value })} /></div>
+              <h3 style={{ fontFamily: 'var(--font-display-ar)', fontSize: 24, marginBottom: 8 }}>إضافة رأي عميلة</h3>
+              <p className="small muted" style={{ marginBottom: 16 }}>يمكنك إضافة رأي نصي، أو رفع صورة / سكرين شوت فقط بدون كتابة نص، أو الاثنين معاً.</p>
+              <div className="field"><label>اسم العميلة (اختياري)</label><input value={newReview.author} onChange={e => setNewReview({ ...newReview, author: e.target.value })} placeholder="عميلة هالة كوزماتكس" /></div>
+              <div className="field"><label>المصدر</label><input value={newReview.source} onChange={e => setNewReview({ ...newReview, source: e.target.value })} placeholder="واتساب / فيسبوك / إنستجرام" /></div>
+              <div className="field">
+                <label>صورة التقييم / سكرين شوت (اختياري)</label>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                  <label className="btn btn-outline" style={{ display: 'inline-flex', width: 'auto', minHeight: 42 }}>
+                    <Upload size={16} />
+                    {uploading ? 'جاري الرفع...' : newReview.image_url ? 'تغيير الصورة' : 'رفع صورة تقييم'}
+                    <input type="file" accept="image/*" hidden onChange={handleUploadReviewImage} disabled={uploading} />
+                  </label>
+                  {newReview.image_url && (
+                    <button type="button" className="btn btn-ghost small" style={{ color: 'var(--danger)' }} onClick={() => setNewReview({ ...newReview, image_url: '' })}>
+                      حذف الصورة
+                    </button>
+                  )}
+                </div>
+                {newReview.image_url && (
+                  <img src={resolveMedia(newReview.image_url)} alt="معاينة التقييم" style={{ marginTop: 10, maxHeight: 180, borderRadius: 8, border: '1px solid var(--line)' }} />
+                )}
+              </div>
+              <div className="field"><label>الرأي بالعربي (اختياري عند رفع صورة)</label><textarea value={newReview.quote_ar} onChange={e => setNewReview({ ...newReview, quote_ar: e.target.value })} /></div>
               <div className="field"><label>الرأي بالإنجليزي (اختياري)</label><textarea value={newReview.quote_en} onChange={e => setNewReview({ ...newReview, quote_en: e.target.value })} dir="ltr" /></div>
               <div className="field"><label>التقييم (1-5)</label><input type="number" min={1} max={5} value={newReview.rating} onChange={e => setNewReview({ ...newReview, rating: Number(e.target.value) })} /></div>
-              <button type="submit" className="btn btn-primary" disabled={busy}>إضافة التقييم</button>
+              <button type="submit" className="btn btn-primary" disabled={busy || uploading}>إضافة التقييم</button>
             </form>
 
             <div className="panel">
-              <h3 style={{ fontFamily: 'var(--font-display-ar)', fontSize: 24, marginBottom: 16 }}>التقييمات الحالية</h3>
-              <div style={{ display: 'grid', gap: 12 }}>
+              <h3 style={{ fontFamily: 'var(--font-display-ar)', fontSize: 24, marginBottom: 16 }}>التقييمات الحالية ({reviews.length})</h3>
+              <div style={{ display: 'grid', gap: 12, maxHeight: 620, overflowY: 'auto' }}>
                 {reviews.map(r => (
-                  <div key={r.id} style={{ border: '1px solid var(--line)', padding: 14, background: 'var(--paper)' }}>
+                  <div key={r.id} style={{ border: '1px solid var(--line)', padding: 14, background: 'var(--paper)', borderRadius: 8 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                       <strong>{r.author} <span className="small muted">· {r.source}</span></strong>
                       <button type="button" className="icon-btn" style={{ width: 30, height: 30, color: 'var(--danger)' }} onClick={async () => { await deleteReview(r.id); setReviews(prev => prev.filter(x => x.id !== r.id)); await reloadStore(); }}>
                         <Trash2 size={14} />
                       </button>
                     </div>
-                    <p className="small" style={{ margin: '8px 0 0' }}>{r.quote_ar}</p>
+                    {r.image_url && (
+                      <img src={resolveMedia(r.image_url)} alt="" style={{ marginTop: 8, maxHeight: 130, borderRadius: 6, border: '1px solid var(--line)' }} />
+                    )}
+                    {r.quote_ar && <p className="small" style={{ margin: '8px 0 0' }}>{r.quote_ar}</p>}
                   </div>
                 ))}
               </div>
@@ -763,6 +831,37 @@ export default function AdminDashboard() {
                 <label>رقم محفظة فودافون كاش</label>
                 <input dir="ltr" value={settings.contact.vodafone_wallet} onChange={e => setSettings({ ...settings, contact: { ...settings.contact, vodafone_wallet: e.target.value } })} placeholder="01012345678" />
               </div>
+
+              {/* Payment Methods Control & InstaPay */}
+              <div className="field full" style={{ borderTop: '1px solid var(--line)', paddingTop: 20, marginTop: 6 }}>
+                <h4 style={{ fontSize: 18, marginBottom: 10 }}>التحكم في طرق الدفع وبيانات إنستاباي (InstaPay)</h4>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 20 }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+                    <input type="checkbox" style={{ width: 18, height: 18, minHeight: 0 }} checked={settings.commerce.cod_enabled !== false} onChange={e => setSettings({ ...settings, commerce: { ...settings.commerce, cod_enabled: e.target.checked } })} />
+                    الدفع عند الاستلام (COD)
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+                    <input type="checkbox" style={{ width: 18, height: 18, minHeight: 0 }} checked={settings.commerce.vodafone_enabled !== false} onChange={e => setSettings({ ...settings, commerce: { ...settings.commerce, vodafone_enabled: e.target.checked } })} />
+                    فودافون كاش
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+                    <input type="checkbox" style={{ width: 18, height: 18, minHeight: 0 }} checked={settings.commerce.instapay_enabled !== false} onChange={e => setSettings({ ...settings, commerce: { ...settings.commerce, instapay_enabled: e.target.checked } })} />
+                    إنستاباي (InstaPay)
+                  </label>
+                </div>
+              </div>
+              <div className="field">
+                <label>عنوان إنستاباي (InstaPay Handle)</label>
+                <input dir="ltr" value={settings.contact.instapay_handle || ''} onChange={e => setSettings({ ...settings, contact: { ...settings.contact, instapay_handle: e.target.value } })} placeholder="hala@instapay" />
+              </div>
+              <div className="field">
+                <label>رقم الموبايل المسجل في إنستاباي</label>
+                <input dir="ltr" value={settings.contact.instapay_phone || ''} onChange={e => setSettings({ ...settings, contact: { ...settings.contact, instapay_phone: e.target.value } })} placeholder="01004644456" />
+              </div>
+              <div className="field full">
+                <label>الاسم الظاهر في إنستاباي (للمطابقة مع العميلة)</label>
+                <input value={settings.contact.instapay_name || ''} onChange={e => setSettings({ ...settings, contact: { ...settings.contact, instapay_name: e.target.value } })} placeholder="Hala Cosmetics" />
+              </div>
               <div className="field">
                 <label>الحد الأدنى للشحن المجاني (ج.م)</label>
                 <input type="number" value={settings.commerce.free_shipping_threshold} onChange={e => setSettings({ ...settings, commerce: { ...settings.commerce, free_shipping_threshold: Number(e.target.value) } })} />
@@ -780,6 +879,54 @@ export default function AdminDashboard() {
               <div className="field full">
                 <label>شريط الإعلان العلوي (إنجليزي)</label>
                 <input dir="ltr" value={settings.announcement.en} onChange={e => setSettings({ ...settings, announcement: { ...settings.announcement, en: e.target.value } })} />
+              </div>
+
+              {/* Telegram Bot Settings */}
+              <div className="field full" style={{ borderTop: '1px solid var(--line)', paddingTop: 20, marginTop: 10 }}>
+                <h4 style={{ fontSize: 18, marginBottom: 6 }}>إشعارات تليجرام التلقائية (Telegram Bot)</h4>
+                <p className="small muted" style={{ margin: 0 }}>
+                  بيانات البوت تُحفظ بأمان داخل جدول <code>settings</code> في Supabase ولا تظهر لزوار المتجر.
+                </p>
+              </div>
+              <div className="field full">
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, margin: 0 }}>
+                  <input
+                    type="checkbox"
+                    style={{ width: 18, height: 18, minHeight: 0 }}
+                    checked={Boolean(settings.telegram?.enabled)}
+                    onChange={e => setSettings({
+                      ...settings,
+                      telegram: { ...(settings.telegram || { token: '', chat_id: '' }), enabled: e.target.checked },
+                    })}
+                  />
+                  تفعيل إشعارات تليجرام للأوردرات (@hala_cos_bot)
+                </label>
+              </div>
+              <div className="field">
+                <label>Telegram Bot Token</label>
+                <input
+                  type="password"
+                  dir="ltr"
+                  autoComplete="off"
+                  value={settings.telegram?.token || ''}
+                  onChange={e => setSettings({
+                    ...settings,
+                    telegram: { ...(settings.telegram || { enabled: false, chat_id: '' }), token: e.target.value },
+                  })}
+                  placeholder="أدخلي توكن البوت من @BotFather"
+                />
+              </div>
+              <div className="field">
+                <label>Telegram Chat ID</label>
+                <input
+                  dir="ltr"
+                  value={settings.telegram?.chat_id || ''}
+                  onChange={e => setSettings({
+                    ...settings,
+                    telegram: { ...(settings.telegram || { enabled: false, token: '' }), chat_id: e.target.value },
+                  })}
+                  placeholder="رقم الشات الشخصي (مثال: من @userinfobot)"
+                />
               </div>
               <div className="field full">
                 <label>قصة البراند (عربي)</label>

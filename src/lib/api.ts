@@ -47,6 +47,9 @@ export const DEFAULT_SETTINGS: Settings = {
   contact: {
     whatsapp: '201004644456',
     vodafone_wallet: '01004644456',
+    instapay_handle: '',
+    instapay_phone: '01004644456',
+    instapay_name: 'Hala Cosmetics',
     support_hours_ar: 'يومياً من ١٠ صباحاً حتى ١٠ مساءً',
     support_hours_en: 'Daily, 10 AM – 10 PM',
   },
@@ -54,8 +57,13 @@ export const DEFAULT_SETTINGS: Settings = {
     free_shipping_threshold: 1200,
     cod_confirmation_note_ar: 'بنأكد الأوردر بمكالمة أو رسالة واتساب قبل الشحن، وتقدري تفحصي العبوة قبل الدفع عند الاستلام.',
     cod_confirmation_note_en: 'We confirm by phone or WhatsApp before shipping, and you may inspect the parcel before paying on delivery.',
-    wallet_instructions_ar: 'حوّلي المبلغ بالظبط على محفظة فودافون كاش واكتبي رقم الأوردر في الملاحظة. من غير صورة إيصال ومن غير رقم سري أو OTP.',
-    wallet_instructions_en: 'Transfer the exact amount to our Vodafone Cash wallet and write the order number in the note. No receipt upload, no PIN, no OTP.',
+    wallet_instructions_ar: 'حوّلي المبلغ بالظبط على محفظة فودافون كاش واكتبي رقم الأوردر في الملاحظة، وبعدها اكتبي رقم المحفظة اللي حوّلتي منه علشان نراجع التحويل فوراً.',
+    wallet_instructions_en: 'Transfer the exact amount to our Vodafone Cash wallet with the order number in the note, then enter the sender wallet number so we can verify quickly.',
+    instapay_instructions_ar: 'حوّلي المبلغ بالظبط على إنستاباي، وبعدها اكتبي حساب إنستاباي أو رقم الموبايل أو الاسم اللي حوّلتي منه (واختيارياً رقم مرجع العملية أو صورة الإيصال).',
+    instapay_instructions_en: 'Transfer the exact amount via InstaPay, then enter the sender InstaPay handle, phone, or name (and optionally the reference ID or receipt screenshot).',
+    cod_enabled: true,
+    vodafone_enabled: true,
+    instapay_enabled: true,
     prices_are_sample: true,
   },
   shipping: DEFAULT_GOVERNORATES,
@@ -123,9 +131,13 @@ export function mapOrder(row: any): Order {
     subtotal: Number(row.subtotal || 0),
     shipping: Number(row.shipping || 0),
     total: Number(row.total || 0),
-    payment_method: row.payment_method === 'vodafone_cash' ? 'vodafone_cash' : 'cod',
+    payment_method: row.payment_method === 'vodafone_cash' || row.payment_method === 'instapay' ? row.payment_method : 'cod',
     status: row.status || 'confirmed',
     wallet_note: String(row.wallet_note || ''),
+    customer_whatsapp: String(row.customer_whatsapp || ''),
+    sender_account: String(row.sender_account || ''),
+    transfer_ref: String(row.transfer_ref || ''),
+    transfer_receipt_url: String(row.transfer_receipt_url || ''),
     created_at: String(row.created_at || ''),
     updated_at: String(row.updated_at || ''),
   };
@@ -188,11 +200,12 @@ export async function fetchProductBySlug(slug: string): Promise<{ product: Produ
 export async function placeOrder(payload: {
   customer_name: string;
   customer_phone: string;
+  customer_whatsapp?: string;
   governorate: string;
   city: string;
   address: string;
   notes: string;
-  payment_method: 'cod' | 'vodafone_cash';
+  payment_method: 'cod' | 'vodafone_cash' | 'instapay';
   items: Array<{ product_id: number; variant_label: string; qty: number }>;
 }): Promise<Order> {
   assertConfigured();
@@ -202,7 +215,9 @@ export async function placeOrder(payload: {
     p_governorate: payload.governorate,
     p_city: payload.city,
     p_address: payload.address,
-    p_notes: payload.notes,
+    p_notes: payload.customer_whatsapp && payload.customer_whatsapp !== payload.customer_phone
+      ? `${payload.notes ? payload.notes + ' | ' : ''}واتساب: ${payload.customer_whatsapp}`
+      : payload.notes,
     p_payment_method: payload.payment_method,
     p_items: payload.items,
   });
@@ -217,9 +232,32 @@ export async function lookupOrder(code: string, phone: string): Promise<Order | 
   return data ? mapOrder(data) : null;
 }
 
-export async function reportVodafoneTransfer(code: string, phone: string): Promise<Order> {
+export async function reportVodafoneTransfer(
+  code: string,
+  phone: string,
+  meta?: {
+    customer_whatsapp?: string;
+    sender_account?: string;
+    transfer_ref?: string;
+    transfer_receipt_url?: string;
+  }
+): Promise<Order> {
   assertConfigured();
-  const { data, error } = await supabase.rpc('report_vodafone_transfer', { p_code: code, p_phone: phone });
+  const params: Record<string, any> = {
+    p_code: code,
+    p_phone: phone,
+    p_customer_whatsapp: meta?.customer_whatsapp || '',
+    p_sender_account: meta?.sender_account || '',
+    p_transfer_ref: meta?.transfer_ref || '',
+    p_transfer_receipt_url: meta?.transfer_receipt_url || '',
+  };
+  let { data, error } = await supabase.rpc('report_vodafone_transfer', params);
+  if (error && /could not find the function/i.test(error.message)) {
+    // Graceful fallback if the 6-arg SQL update hasn't been run yet
+    const fallback = await supabase.rpc('report_vodafone_transfer', { p_code: code, p_phone: phone });
+    data = fallback.data;
+    error = fallback.error;
+  }
   if (error) throw new Error(error.message);
   return mapOrder(data);
 }

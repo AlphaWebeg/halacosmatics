@@ -89,12 +89,23 @@ export default function TrackOrderPage() {
             <div className="summary-total"><span>{L('الإجمالي', 'Total')}</span><span>{price(order.total)}</span></div>
           </div>
 
-          {order.payment_method === 'vodafone_cash' && order.status === 'awaiting_transfer' && (
+          {(order.payment_method === 'vodafone_cash' || order.payment_method === 'instapay') && order.status === 'awaiting_transfer' && (
             <VodafoneCashFlow
               order={order}
               walletNumber={settings.contact.vodafone_wallet}
-              instructionsAr={settings.commerce.wallet_instructions_ar}
-              instructionsEn={settings.commerce.wallet_instructions_en}
+              instapayHandle={settings.contact.instapay_handle}
+              instapayPhone={settings.contact.instapay_phone}
+              instapayName={settings.contact.instapay_name}
+              instructionsAr={
+                order.payment_method === 'instapay'
+                  ? (settings.commerce.instapay_instructions_ar || 'حوّلي المبلغ بالظبط على حساب/رقم إنستاباي الموضح، ثم اكتبي اسمك وحسابك/رقمك للمراجعة السريعة.')
+                  : settings.commerce.wallet_instructions_ar
+              }
+              instructionsEn={
+                order.payment_method === 'instapay'
+                  ? (settings.commerce.instapay_instructions_en || 'Transfer the exact amount to the InstaPay account/number shown, then enter your sender details for fast verification.')
+                  : settings.commerce.wallet_instructions_en
+              }
               onUpdated={setOrder}
             />
           )}

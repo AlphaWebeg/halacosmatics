@@ -36,6 +36,9 @@ const REELS = [
   { src: '/media/video/reel-serum-1.mp4', title_ar: 'سيروم هيدرا بلوم', title_en: 'Hydra Bloom Serum', slug: 'hydra-bloom-serum' },
 ];
 
+// New: Free shipping threshold from settings
+const FREE_SHIPPING_THRESHOLD = 1200;
+
 export default function Home() {
   const { lang, L, price } = useLang();
   const { products, reviews, settings, loading, error, reload } = useStore();
@@ -46,6 +49,11 @@ export default function Home() {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<'default' | 'price_asc' | 'price_desc'>('default');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
+  const reviewsStripRef = useRef<HTMLDivElement>(null);
+  const scrollReviews = (dir: number) => {
+    reviewsStripRef.current?.scrollBy({ left: dir * 340, behavior: 'smooth' });
+  };
 
   // Interactive Routine Finder Quiz
   const [quizStep, setQuizStep] = useState(0);
@@ -489,17 +497,36 @@ export default function Home() {
       {/* ── REVIEWS & PROOF SCREENSHOTS ── */}
       <section id="reviews" className="section reviews-bg">
         <div className="container">
-          <div className="section-head reveal">
-            <span className="eyebrow">{L('تجارب حقيقية', 'Real Customer Voices')}</span>
-            <h2 className="section-title">{L('آراء العميلات من واتساب وفيسبوك', 'Loved Across Egypt')}</h2>
-            <p className="section-sub">{L('دي مش تعليقات مولّدة — دي رسائل حقيقية وصلتنا من بنات جرّبوا منتجات هالة كوزماتكس.', 'Real feedback sent directly from customers on WhatsApp and Facebook.')}</p>
+          <div className="section-head reveal" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end', flexWrap: 'wrap', gap: 16 }}>
+            <div>
+              <span className="eyebrow">{L('تجارب حقيقية', 'Real Customer Voices')}</span>
+              <h2 className="section-title">{L('آراء العميلات من واتساب وفيسبوك', 'Loved Across Egypt')}</h2>
+              <p className="section-sub">{L('دي مش تعليقات مولّدة — دي رسائل وصور حقيقية وصلتنا من بنات جرّبوا منتجات هالة كوزماتكس.', 'Real feedback and screenshots sent directly from customers on WhatsApp and Facebook.')}</p>
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn btn-outline" style={{ minHeight: 42, padding: '0 14px' }} onClick={() => scrollReviews(1)} aria-label={L('تمرير لليمين', 'Scroll right')}>→</button>
+              <button type="button" className="btn btn-outline" style={{ minHeight: 42, padding: '0 14px' }} onClick={() => scrollReviews(-1)} aria-label={L('تمرير لليسار', 'Scroll left')}>←</button>
+            </div>
           </div>
 
-          <div className="review-grid reveal">
-            {reviews.slice(0, 6).map(r => (
-              <article key={r.id} className="review-card">
-                <div className="review-stars" aria-label={`${r.rating} stars`}>{'★'.repeat(Math.max(1, Math.min(5, r.rating || 5)))}</div>
-                <p className="review-quote">“{L(r.quote_ar, r.quote_en)}”</p>
+          <div ref={reviewsStripRef} className="review-strip reveal">
+            {reviews.map(r => (
+              <article key={r.id} className="review-card review-strip-item">
+                {r.image_url && (
+                  <img
+                    src={resolveMedia(r.image_url)}
+                    alt={r.author || L('تقييم عميلة', 'Customer review')}
+                    className="review-card-img"
+                    loading="lazy"
+                    onClick={() => setLightboxSrc(resolveMedia(r.image_url))}
+                  />
+                )}
+                {(r.quote_ar || r.quote_en) && (
+                  <>
+                    <div className="review-stars" aria-label={`${r.rating} stars`}>{'★'.repeat(Math.max(1, Math.min(5, r.rating || 5)))}</div>
+                    <p className="review-quote">“{L(r.quote_ar, r.quote_en || r.quote_ar)}”</p>
+                  </>
+                )}
                 <div className="review-meta">
                   <strong>{r.author}</strong>
                   <span>{r.source}</span>
@@ -510,9 +537,16 @@ export default function Home() {
 
           <div className="review-proof reveal">
             {PROOF_IMAGES.map(src => (
-              <img key={src} src={src} alt={L('لقطة شاشة لتقييم عميلة', 'Customer review screenshot')} loading="lazy" />
+              <img key={src} src={src} alt={L('لقطة شاشة لتقييم عميلة', 'Customer review screenshot')} loading="lazy" onClick={() => setLightboxSrc(src)} style={{ cursor: 'zoom-in' }} />
             ))}
           </div>
+
+          {lightboxSrc && (
+            <div className="lightbox-backdrop" onClick={() => setLightboxSrc(null)} role="dialog" aria-modal="true">
+              <button type="button" className="lightbox-close" onClick={() => setLightboxSrc(null)} aria-label={L('إغلاق', 'Close')}>×</button>
+              <img src={lightboxSrc} alt="" onClick={e => e.stopPropagation()} />
+            </div>
+          )}
         </div>
       </section>
 

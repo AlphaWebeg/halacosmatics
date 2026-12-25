@@ -79,12 +79,17 @@ export interface Settings {
   };
   contact: {
     whatsapp: string; vodafone_wallet: string;
+    instapay_handle?: string; instapay_phone?: string; instapay_name?: string;
     support_hours_ar: string; support_hours_en: string;
   };
   commerce: {
     free_shipping_threshold: number;
     cod_confirmation_note_ar: string; cod_confirmation_note_en: string;
     wallet_instructions_ar: string; wallet_instructions_en: string;
+    instapay_instructions_ar?: string; instapay_instructions_en?: string;
+    cod_enabled?: boolean;
+    vodafone_enabled?: boolean;
+    instapay_enabled?: boolean;
     prices_are_sample: boolean;
   };
   shipping: Governorate[];
@@ -117,9 +122,13 @@ export interface Order {
   subtotal: number;
   shipping: number;
   total: number;
-  payment_method: 'cod' | 'vodafone_cash';
+  payment_method: 'cod' | 'vodafone_cash' | 'instapay';
   status: 'awaiting_transfer' | 'verification_pending' | 'confirmed' | 'cancelled' | 'delivered';
   wallet_note: string;
+  customer_whatsapp?: string;
+  sender_account?: string;
+  transfer_ref?: string;
+  transfer_receipt_url?: string;
   created_at: string;
   updated_at: string;
 }
