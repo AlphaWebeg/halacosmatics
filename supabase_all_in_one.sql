@@ -373,7 +373,7 @@ DECLARE
   v_gov_fee INTEGER := NULL;
   v_free_threshold INTEGER := 1200;
   v_item JSONB;
-  v_prod products%ROWTYPE;
+  v_prod public.products%ROWTYPE;
   v_variants JSONB;
   v_images JSONB;
   v_variant JSONB;
@@ -385,7 +385,7 @@ DECLARE
   v_total INTEGER := 0;
   v_items_out JSONB := '[]'::jsonb;
   v_status TEXT;
-  v_order orders%ROWTYPE;
+  v_order public.orders%ROWTYPE;
   v_code TEXT;
   v_now TEXT := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
 BEGIN
@@ -403,7 +403,7 @@ BEGIN
   END IF;
 
   -- Shipping fee lookup from settings
-  SELECT value_json::jsonb INTO v_shipping_json FROM settings WHERE key = 'shipping';
+  SELECT value_json::jsonb INTO v_shipping_json FROM public.settings WHERE key = 'shipping';
   IF v_shipping_json IS NOT NULL AND jsonb_typeof(v_shipping_json) = 'array' THEN
     SELECT (elem->>'fee')::integer INTO v_gov_fee
     FROM jsonb_array_elements(v_shipping_json) AS elem
@@ -414,7 +414,7 @@ BEGIN
     RAISE EXCEPTION 'اختاري المحافظة من القائمة';
   END IF;
 
-  SELECT value_json::jsonb INTO v_commerce_json FROM settings WHERE key = 'commerce';
+  SELECT value_json::jsonb INTO v_commerce_json FROM public.settings WHERE key = 'commerce';
   IF v_commerce_json IS NOT NULL AND (v_commerce_json->>'free_shipping_threshold') IS NOT NULL THEN
     v_free_threshold := GREATEST((v_commerce_json->>'free_shipping_threshold')::integer, 0);
   END IF;
@@ -422,7 +422,7 @@ BEGIN
   -- Build authoritative items
   FOR v_item IN SELECT * FROM jsonb_array_elements(p_items) LIMIT 30 LOOP
     SELECT * INTO v_prod
-    FROM products
+    FROM public.products
     WHERE id = (v_item->>'product_id')::integer AND active = 1;
 
     IF NOT FOUND THEN
@@ -465,7 +465,7 @@ BEGIN
   v_total := v_subtotal + v_shipping;
   v_status := CASE WHEN v_payment = 'vodafone_cash' THEN 'awaiting_transfer' ELSE 'confirmed' END;
 
-  INSERT INTO orders (
+  INSERT INTO public.orders (
     customer_name, customer_phone, governorate, city, address, notes,
     items_json, subtotal, shipping, total, payment_method, status,
     wallet_note, created_at, updated_at
@@ -477,7 +477,7 @@ BEGIN
   RETURNING * INTO v_order;
 
   v_code := (1000 + v_order.id)::text;
-  UPDATE orders SET wallet_note = 'أوردر ' || v_code WHERE id = v_order.id;
+  UPDATE public.orders SET wallet_note = 'أوردر ' || v_code WHERE id = v_order.id;
 
   RETURN jsonb_build_object(
     'id', v_order.id,
@@ -513,12 +513,12 @@ AS $$
 DECLARE
   v_id INTEGER := (NULLIF(regexp_replace(coalesce(p_code, ''), '\D', '', 'g'), ''))::integer - 1000;
   v_phone TEXT := regexp_replace(btrim(coalesce(p_phone, '')), '[\s\-()]', '', 'g');
-  v_order orders%ROWTYPE;
+  v_order public.orders%ROWTYPE;
 BEGIN
   IF v_id IS NULL OR v_id <= 0 THEN
     RETURN NULL;
   END IF;
-  SELECT * INTO v_order FROM orders WHERE id = v_id AND customer_phone = v_phone;
+  SELECT * INTO v_order FROM public.orders WHERE id = v_id AND customer_phone = v_phone;
   IF NOT FOUND THEN
     RETURN NULL;
   END IF;
@@ -556,10 +556,10 @@ AS $$
 DECLARE
   v_id INTEGER := (NULLIF(regexp_replace(coalesce(p_code, ''), '\D', '', 'g'), ''))::integer - 1000;
   v_phone TEXT := regexp_replace(btrim(coalesce(p_phone, '')), '[\s\-()]', '', 'g');
-  v_order orders%ROWTYPE;
+  v_order public.orders%ROWTYPE;
   v_now TEXT := to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"');
 BEGIN
-  SELECT * INTO v_order FROM orders WHERE id = v_id AND customer_phone = v_phone;
+  SELECT * INTO v_order FROM public.orders WHERE id = v_id AND customer_phone = v_phone;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'الأوردر غير موجود';
   END IF;
