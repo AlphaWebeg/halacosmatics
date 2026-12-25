@@ -149,7 +149,9 @@ INSERT INTO settings (key, value_json) VALUES
   ('telegram', '{"enabled":false,"token":"","chat_id":""}')
 ON CONFLICT (key) DO UPDATE
   SET value_json = EXCLUDED.value_json
-  WHERE settings.value_json = '[]' OR settings.value_json LIKE '%Vodofone%';
+  WHERE settings.value_json = '[]'
+     OR settings.value_json LIKE '%Vodofone%'
+     OR (settings.key = 'shipping' AND left(btrim(settings.value_json), 1) = '{');
 
 -- ============================================================
 -- INSERT: 12 Products (29 columns = 29 values)

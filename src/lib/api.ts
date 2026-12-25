@@ -136,7 +136,14 @@ function mergeSettings(rows: Array<{ key: string; value_json: string }> | null):
   (rows || []).forEach(r => {
     const parsed = safeJson<any>(r.value_json, null);
     if (parsed !== null) {
-      if (r.key === 'shipping' && Array.isArray(parsed) && parsed.length === 0) return;
+      if (r.key === 'shipping') {
+        const list = Array.isArray(parsed)
+          ? parsed
+          : (typeof parsed === 'object' ? Object.values(parsed) : []);
+        if (list.length === 0) return;
+        result.shipping = list;
+        return;
+      }
       result[r.key] = parsed;
     }
   });

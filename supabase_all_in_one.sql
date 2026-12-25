@@ -149,7 +149,9 @@ INSERT INTO settings (key, value_json) VALUES
   ('telegram', '{"enabled":false,"token":"","chat_id":""}')
 ON CONFLICT (key) DO UPDATE
   SET value_json = EXCLUDED.value_json
-  WHERE settings.value_json = '[]' OR settings.value_json LIKE '%Vodofone%';
+  WHERE settings.value_json = '[]'
+     OR settings.value_json LIKE '%Vodofone%'
+     OR (settings.key = 'shipping' AND left(btrim(settings.value_json), 1) = '{');
 
 -- ============================================================
 -- INSERT: 12 Products (29 columns = 29 values)
@@ -402,13 +404,20 @@ BEGIN
     RAISE EXCEPTION 'السلة فارغة';
   END IF;
 
-  -- Shipping fee lookup from settings
+  -- Shipping fee lookup from settings (supports array or numeric-keyed object)
   SELECT value_json::jsonb INTO v_shipping_json FROM public.settings WHERE key = 'shipping';
-  IF v_shipping_json IS NOT NULL AND jsonb_typeof(v_shipping_json) = 'array' THEN
-    SELECT (elem->>'fee')::integer INTO v_gov_fee
-    FROM jsonb_array_elements(v_shipping_json) AS elem
-    WHERE elem->>'name_ar' = v_gov OR elem->>'name_en' = v_gov
-    LIMIT 1;
+  IF v_shipping_json IS NOT NULL THEN
+    IF jsonb_typeof(v_shipping_json) = 'array' THEN
+      SELECT (elem->>'fee')::integer INTO v_gov_fee
+      FROM jsonb_array_elements(v_shipping_json) AS elem
+      WHERE elem->>'name_ar' = v_gov OR elem->>'name_en' = v_gov
+      LIMIT 1;
+    ELSIF jsonb_typeof(v_shipping_json) = 'object' THEN
+      SELECT (kv.value->>'fee')::integer INTO v_gov_fee
+      FROM jsonb_each(v_shipping_json) AS kv
+      WHERE kv.value->>'name_ar' = v_gov OR kv.value->>'name_en' = v_gov
+      LIMIT 1;
+    END IF;
   END IF;
   IF v_gov_fee IS NULL THEN
     RAISE EXCEPTION 'اختاري المحافظة من القائمة';
