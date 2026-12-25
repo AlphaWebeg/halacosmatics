@@ -319,12 +319,14 @@ html[lang="en"] .step h3 { font-family: var(--font-display-en); font-size: 22px;
 .footer-list { display: grid; gap: 9px; }
 .footer-bottom { border-top: 1px solid rgba(255,255,255,.15); padding-block: 18px; font-size: 12px; color: #B8C5B1; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
 .whatsapp-float {
-  position: fixed; bottom: 22px; inset-inline-start: 22px; z-index: 95;
-  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 18px;
+  position: fixed; bottom: 20px; inset-inline-end: 20px; z-index: 95;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 18px;
   background: #2E7D5B; color: #fff; border-radius: 99px; box-shadow: 0 12px 30px -12px rgba(0,0,0,.4);
   font-size: 13px; font-weight: 600;
+  transition: bottom .25s var(--ease), background .2s var(--ease);
 }
 .whatsapp-float:hover { background: #26694B; }
+body:has(.sticky-buy) .whatsapp-float { bottom: 82px; }
 
 /* ── Admin ───────────────────────────────────────────────────── */
 .admin-shell { min-height: 100vh; background: var(--paper-deep); }
@@ -391,6 +393,7 @@ table.data-table tr:hover td { background: #FAF8F3; }
   .cart-badge { top: 0; inset-inline-end: 0; }
   .sticky-buy { padding: 8px 12px; }
   .sticky-buy .btn { padding: 10px 16px; min-height: 44px; }
-  .whatsapp-float { bottom: 80px; inset-inline-start: 14px; padding: 10px 14px; }
+  .whatsapp-float { bottom: 18px; inset-inline-end: 14px; padding: 10px 14px; }
+  body:has(.sticky-buy) .whatsapp-float { bottom: 78px; }
   .shop-toolbar { flex-direction: column; align-items: stretch !important; }
 }
