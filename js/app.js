@@ -661,18 +661,44 @@
     if (best) best.innerHTML = PRODUCTS.map((p) => cardMarkup(p)).join("");
 
     const testi = $("#testiGrid");
+    const shotsWrap = $("#reviewShotsWrap");
+    const shotsGrid = $("#reviewShotsGrid");
+
+    const imageReviews = TESTIMONIALS.filter((t) => t && t.image_url);
+    const textReviews = TESTIMONIALS.filter((t) => t && t.text && !t.image_url);
+
     if (testi) {
-      testi.innerHTML = TESTIMONIALS.map(
-        (t) => `<article class="testi reveal">
-          ${t.image_url ? `<a class="testi-img" href="${esc(t.image_url)}" data-lightbox><img src="${esc(t.image_url)}" alt="رأي ${esc(t.name)}" loading="lazy"></a>` : `<span class="quote">“</span>`}
-          <div class="stars"><b>${"★".repeat(t.rating || 5)}</b></div>
-          ${t.text ? `<p>${esc(t.text)}</p>` : ""}
-          <footer>
-            <span class="avatar">${esc((t.name || "ع").charAt(0))}</span>
-            <div><strong>${esc(t.name)}</strong><br><span>${esc(t.city)}</span></div>
-          </footer>
-        </article>`
-      ).join("");
+      if (textReviews.length) {
+        testi.innerHTML = textReviews.map(
+          (t) => `<article class="testi reveal">
+            <span class="quote">“</span>
+            <div class="stars"><b>${"★".repeat(t.rating || 5)}</b></div>
+            <p>${esc(t.text)}</p>
+            <footer>
+              <span class="avatar">${esc((t.name || "ع").charAt(0))}</span>
+              <div><strong>${esc(t.name)}</strong><br><span>${esc(t.city)}</span></div>
+            </footer>
+          </article>`
+        ).join("");
+        testi.hidden = false;
+      } else {
+        testi.innerHTML = "";
+        testi.hidden = true;
+      }
+    }
+
+    if (shotsWrap && shotsGrid) {
+      if (imageReviews.length) {
+        shotsGrid.innerHTML = imageReviews.map(
+          (t) => `<a class="review-shot reveal" href="${esc(t.image_url)}" data-lightbox aria-label="رأي عميلة">
+            <img src="${esc(t.image_url)}" alt="رأي عميلة" loading="lazy">
+          </a>`
+        ).join("");
+        shotsWrap.hidden = false;
+      } else {
+        shotsGrid.innerHTML = "";
+        shotsWrap.hidden = true;
+      }
     }
     initLightbox();
     initReveal();

@@ -1756,3 +1756,30 @@ h1, h2, h3, h4, p { margin: 0; }
   font-size: 0.9rem;
 }
 .track-result .row:last-child { border-bottom: 0; }
+
+/* ---------- image-only review screenshots grid ---------- */
+.review-shots-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+.review-shot {
+  display: block;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.review-shot:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+.review-shot img {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  display: block;
+}
