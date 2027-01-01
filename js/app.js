@@ -368,6 +368,9 @@
     initReveal();
     initNewsletter();
     initLightbox();
+    $$("[data-wa-consult]").forEach((a) => {
+      a.href = waLink("مرحباً 🤍 عايزة أستشير عن المنتجات المناسبة ليا");
+    });
   }
 
   /* ---------------- cart drawer ---------------- */
