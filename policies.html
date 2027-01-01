@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>السياسات والأسئلة الشائعة — UNICORN by Hala El Kady</title>
+  <meta name="description" content="سياسة الشحن والتوصيل، الاستبدال والاسترجاع، الخصوصية، الشروط والأحكام، والأسئلة الشائعة لمتجر UNICORN by Hala El Kady.">
+  <meta name="theme-color" content="#29331f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="policies">
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="مسار التنقل">
+          <a href="index.html">الرئيسية</a><span>/</span><span aria-current="page">السياسات والأسئلة الشائعة</span>
+        </nav>
+        <span class="eyebrow">HELP & POLICIES</span>
+        <h1>السياسات والأسئلة الشائعة</h1>
+        <p class="section-sub">كل التفاصيل التي تحتاجينها عن الشحن، الاستبدال، الخصوصية، وطرق الدفع.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container policy-grid" id="policiesRoot">
+        <article class="policy-card" id="shipping">
+          <h2>الشحن والتوصيل</h2>
+          <p id="policyShipping">الشحن متاح لجميع محافظات مصر خلال 2 إلى 5 أيام عمل حسب المحافظة.</p>
+        </article>
+        <article class="policy-card" id="returns">
+          <h2>سياسة الاستبدال والاسترجاع</h2>
+          <p id="policyReturns">يحق للعميلة طلب استبدال أو استرجاع المنتج خلال 14 يوماً من الاستلام بشرط بقاء العبوة غير مفتوحة.</p>
+        </article>
+        <article class="policy-card" id="privacy">
+          <h2>سياسة الخصوصية</h2>
+          <p id="policyPrivacy">تُستخدم بياناتك فقط لتأكيد طلبك وشحنه والتواصل معك بخصوصه.</p>
+        </article>
+        <article class="policy-card" id="terms">
+          <h2>الشروط والأحكام</h2>
+          <p id="policyTerms">جميع الأسعار بالجنيه المصري ويتم تأكيد الطلبات النهائية قبل الشحن.</p>
+        </article>
+        <article class="policy-card" id="faq">
+          <h2>الأسئلة الشائعة</h2>
+          <div class="accordion" id="policyFaq"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-bridge.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

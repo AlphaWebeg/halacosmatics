@@ -1,0 +1,13 @@
+# Local scraping scripts & raw downloads (not needed for production)
+assets/scrape/
+
+# OS / Editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Environment & dependencies
+.env
+.env.local
+node_modules/

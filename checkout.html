@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>إتمام الطلب — UNICORN by Hala El Kady</title>
+  <meta name="description" content="أكملي طلبك من UNICORN: بيانات التوصيل، طريقة الدفع، وتأكيد الأوردر على واتساب.">
+  <meta name="theme-color" content="#29331f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2329331f'/%3E%3Cpath d='M20 44V22h6l6 11 6-11h6v22h-5V31l-7 12-7-12v13z' fill='%23eadfc9'/%3E%3C/svg%3E">
+</head>
+<body data-page="checkout">
+
+  <main id="main">
+
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="مسار التنقل">
+          <a href="index.html">الرئيسية</a>
+          <span>/</span>
+          <a href="shop.html">المتجر</a>
+          <span>/</span>
+          <span aria-current="page">إتمام الطلب</span>
+        </nav>
+        <span class="eyebrow">CHECKOUT</span>
+        <h1>إتمام الطلب</h1>
+        <p class="section-sub">املئي بياناتك وهنأكد الأوردر معاكي على واتساب قبل الشحن. الدفع عند الاستلام متاح لكل المحافظات.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+
+        <div class="checkout-layout" id="checkoutMain">
+
+          <form class="checkout-panel" id="checkoutForm" novalidate>
+            <h2><span class="step">1</span> بيانات التوصيل</h2>
+            <div class="form-grid">
+              <div class="field">
+                <label for="name">الاسم بالكامل <span>*</span></label>
+                <input id="name" name="name" type="text" autocomplete="name" placeholder="مثال: منة محمد" required>
+              </div>
+              <div class="field">
+                <label for="phone">رقم الموبايل <span>*</span></label>
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" required>
+              </div>
+              <div class="field full">
+                <label for="gov">المحافظة <span>*</span></label>
+                <select id="gov" name="gov" required>
+                  <option value="">اختاري المحافظة</option>
+                </select>
+              </div>
+              <div class="field full">
+                <label for="address">العنوان بالتفصيل <span>*</span></label>
+                <textarea id="address" name="address" autocomplete="street-address" placeholder="المدينة / الحي — اسم الشارع — رقم العمارة — الدور — علامة مميزة" required></textarea>
+              </div>
+              <div class="field full">
+                <label for="notes">ملاحظات إضافية (اختياري)</label>
+                <textarea id="notes" name="notes" placeholder="مثال: يرجى الاتصال قبل التوصيل، أو وقت مناسب للتسليم..."></textarea>
+              </div>
+            </div>
+
+            <h2 style="margin-top:30px"><span class="step">2</span> طريقة الدفع</h2>
+            <div class="pay-options" id="payOptions"></div>
+            <p id="payNote" style="font-size:.78rem;color:var(--muted);margin-top:10px"></p>
+
+            <button class="btn btn-primary btn-block" id="placeOrder" type="submit" style="margin-top:22px">
+              تأكيد الطلب عبر واتساب
+            </button>
+            <p class="secure-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+              بياناتك تُستخدم فقط لتأكيد الطلب وشحنه وتُحفظ بأمان، راجعي <a href="policies.html#privacy" style="text-decoration:underline">سياسة الخصوصية</a>.
+            </p>
+            <div id="checkoutError"></div>
+          </form>
+
+          <aside class="checkout-panel sticky-summary">
+            <h2>
+              ملخص الطلب
+              <span id="sumCount" style="font-size:.8rem;color:var(--muted);font-weight:400;margin-inline-start:auto"></span>
+            </h2>
+            <div class="summary-list" id="summaryItems"></div>
+            <div class="coupon-row">
+              <input id="couponInput" type="text" placeholder="كود الخصم (اختياري)" aria-label="كود الخصم">
+              <button class="btn btn-outline btn-sm" type="button" id="applyCoupon">تطبيق</button>
+            </div>
+            <div class="coupon-msg" id="couponMsg"></div>
+            <div class="summary-totals" id="summaryTotals"></div>
+            <p class="secure-note">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+              شحن لكل محافظات مصر · الدفع عند الاستلام
+            </p>
+          </aside>
+
+        </div>
+
+        <div class="empty-state" id="checkoutEmpty" hidden>
+          <h2>سلتك فاضية</h2>
+          <p>ضيفي منتجاتك المفضلة الأول وبعدين أكملي الطلب.</p>
+          <p style="margin-top:20px"><a class="btn btn-primary" href="shop.html">تسوّقي الآن</a></p>
+        </div>
+
+        <div class="success-panel" id="successView" hidden>
+          <div class="success-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          </div>
+          <h1>طلبك جاهز للإرسال 🤍</h1>
+          <p>جهّزنا لك رسالة الأوردر كاملة. فتحنالك واتساب — كل اللي عليكِ إنك تضغطي <strong>إرسال</strong> جوه واتساب عشان يتبعت لنا ونأكد الطلب معاكي.</p>
+
+          <div class="order-box" id="orderDetails"></div>
+
+          <div class="success-actions">
+            <a class="btn btn-primary" id="resendLink" href="#" target="_blank" rel="noopener">إرسال الرسالة على واتساب</a>
+            <a class="btn btn-outline" href="shop.html">كملي التسوق</a>
+          </div>
+          <p style="font-size:.8rem;color:var(--muted);margin-top:16px">لو واتساب مفتحش تلقائياً، اضغطي زر الإرسال بالأعلى.</p>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-bridge.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

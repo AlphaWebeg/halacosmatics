@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تتبع الطلب — UNICORN by Hala El Kady</title>
+  <meta name="description" content="تابعي حالة طلبك من UNICORN بإدخال رقم الطلب ورقم الموبايل.">
+  <meta name="theme-color" content="#29331f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="track">
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="مسار التنقل">
+          <a href="index.html">الرئيسية</a><span>/</span><span aria-current="page">تتبع الطلب</span>
+        </nav>
+        <span class="eyebrow">ORDER TRACKING</span>
+        <h1>تتبع طلبك</h1>
+        <p class="section-sub">أدخلي رقم الطلب ورقم الموبايل المسجّل به لمعرفة حالة طلبك.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="track-card">
+          <form id="trackForm" novalidate>
+            <div class="field" style="margin-bottom:14px">
+              <label for="trackCode">رقم الطلب <span>*</span></label>
+              <input id="trackCode" type="text" dir="ltr" placeholder="مثال: 1005" required>
+            </div>
+            <div class="field" style="margin-bottom:18px">
+              <label for="trackPhone">رقم الموبايل <span>*</span></label>
+              <input id="trackPhone" type="tel" dir="ltr" placeholder="01012345678" required>
+            </div>
+            <button class="btn btn-primary btn-block" type="submit">عرض حالة الطلب</button>
+          </form>
+          <div id="trackResult"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-bridge.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

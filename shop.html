@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>المتجر — UNICORN by Hala El Kady</title>
+  <meta name="description" content="تسوّقي منتجات UNICORN الطبيعية: العناية بالشعر، العناية بالبشرة، والباقات. شحن لكل محافظات مصر والدفع عند الاستلام.">
+  <meta name="theme-color" content="#29331f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2329331f'/%3E%3Cpath d='M20 44V22h6l6 11 6-11h6v22h-5V31l-7 12-7-12v13z' fill='%23eadfc9'/%3E%3C/svg%3E">
+</head>
+<body data-page="shop">
+
+  <main id="main">
+
+    <section class="page-hero">
+      <div class="container">
+        <nav class="breadcrumb" aria-label="مسار التنقل">
+          <a href="index.html">الرئيسية</a>
+          <span>/</span>
+          <span aria-current="page">المتجر</span>
+        </nav>
+        <span class="eyebrow">THE COLLECTION</span>
+        <h1>كل المنتجات</h1>
+        <p class="section-sub">عناية طبيعية للشعر والبشرة والجسم — اختاري القسم أو رتّبي المنتجات حسب ما يناسبك.</p>
+      </div>
+    </section>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="shop-toolbar">
+          <div class="filters" id="shopFilters" role="group" aria-label="تصفية حسب القسم"></div>
+          <div class="shop-search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+            <input type="search" id="shopSearch" placeholder="ابحثي عن منتج أو مكوّن..." aria-label="ابحثي عن منتج">
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <span class="result-count" id="resultCount"></span>
+            <div class="select-wrap">
+              <select id="shopSort" aria-label="ترتيب المنتجات">
+                <option value="featured">الأكثر رواجاً</option>
+                <option value="new">الأحدث</option>
+                <option value="price-asc">السعر: من الأقل للأعلى</option>
+                <option value="price-desc">السعر: من الأعلى للأقل</option>
+                <option value="rating">الأعلى تقييماً</option>
+              </select>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="product-grid" id="shopGrid"></div>
+      </div>
+    </section>
+
+    <div class="trust">
+      <div class="container">
+        <div class="trust-grid">
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20c0-8 5-14 16-16-1 11-6 16-14 16"/><path d="M4 20c3-5 7-8 12-10"/></svg>
+            <div><strong>مكونات طبيعية</strong><span>بدون سلفات أو بارابين</span></div>
+          </div>
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v10H3z"/><path d="M14 10h4l3 3v4h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17.5" cy="18" r="1.6"/></svg>
+            <div><strong>شحن سريع</strong><span>لكل محافظات مصر</span></div>
+          </div>
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3Z"/><path d="M9 12l2 2 4-4"/></svg>
+            <div><strong>دفع عند الاستلام</strong><span>ادفعي بعد ما توصلك</span></div>
+          </div>
+          <div class="trust-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8.5 8.5 0 0 1-12.4 7.6L4 21l1.3-4.4A8.5 8.5 0 1 1 21 12Z"/></svg>
+            <div><strong>مساعدة شخصية</strong><span>على واتساب في أي وقت</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="section-tight">
+      <div class="container">
+        <div class="newsletter reveal">
+          <div>
+            <span class="eyebrow" style="color:var(--gold-soft)">محتاجة مساعدة؟</span>
+            <h2>مش عارفة تختاري إيه؟</h2>
+            <p>ابعتيلنا على واتساب وقوليلنا نوع شعرك أو بشرتك، وهنساعدك تختاري الروتين المناسب ليكي.</p>
+          </div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <a class="btn" style="background:var(--gold)" data-wa-consult href="https://wa.me/201004644456" target="_blank" rel="noopener">تواصلي على واتساب</a>
+            <a class="btn btn-outline" style="--btn-fg:#fff;border-color:rgba(255,255,255,.5)" href="index.html#story">اعرفي عن البراند</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/data.js"></script>
+  <script src="js/supabase-config.js"></script>
+  <script src="js/supabase-bridge.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
