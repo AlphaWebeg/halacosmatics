@@ -382,9 +382,17 @@
 
   function renderContent() {
     const c = state.settings.content || {};
+    const defaultFaq = [
+      { q: "هل المنتجات طبيعية وخالية من السلفات والبارابين؟", a: "نعم، كل التركيبات تعتمد على زيوت وزبد وخلاصات نباتية مختارة وخالية من السلفات والبارابين والمواد الكيميائية القاسية." },
+      { q: "كم تستغرق مدة الشحن؟", a: "الشحن بيختلف حسب المنطقة، ومن 2 إلى 5 أيام عمل حسب المحافظة." },
+      { q: "ما هي طرق الدفع المتاحة؟", a: "الدفع عند الاستلام (كاش)، التحويل عبر فودافون كاش، أو إنستاباي." },
+      { q: "كيف أستبدل أو أسترجع منتج؟", a: "يمكنك طلب الاستبدال أو الاسترجاع خلال 14 يوماً من الاستلام بشرط بقاء العبوة غير مفتوحة وبحالتها الأصلية." },
+    ];
+    const faqList = Array.isArray(c.faq) && c.faq.length ? c.faq : defaultFaq;
+
     return `<form class="panel" id="contentForm">
       <h2 style="margin-top:0">محتوى الصفحة الرئيسية والسياسات</h2>
-      <p class="small">أي تعديل هنا يظهر مباشرة في الصفحة الرئيسية وصفحة السياسات.</p>
+      <p class="small">أي تعديل هنا يظهر مباشرة في الصفحة الرئيسية وصفحة السياسات (policies.html).</p>
       <div class="grid-2">
         <div class="field"><label>عنوان فرعي في الهيرو (Eyebrow)</label><input name="heroEyebrow" value="${esc(c.heroEyebrow || "")}"></div>
         <div class="field"><label>عنوان الهيرو الرئيسي</label><input name="heroTitle" value="${esc(c.heroTitle || "")}"></div>
@@ -393,13 +401,34 @@
         <div class="field full"><label>عنوان القصة</label><input name="storyTitle" value="${esc(c.storyTitle || "")}"></div>
         <div class="field"><label>الفقرة الأولى</label><textarea name="storyP1">${esc(c.storyP1 || "")}</textarea></div>
         <div class="field"><label>الفقرة الثانية</label><textarea name="storyP2">${esc(c.storyP2 || "")}</textarea></div>
-        <div class="field full section-divider"><h3 style="margin:0">السياسات</h3></div>
+        <div class="field full section-divider"><h3 style="margin:0">ملخص السياسات</h3></div>
         <div class="field"><label>سياسة الشحن والتوصيل</label><textarea name="shippingPolicy">${esc(c.shippingPolicy || "")}</textarea></div>
         <div class="field"><label>سياسة الاستبدال والاسترجاع</label><textarea name="returnPolicy">${esc(c.returnPolicy || "")}</textarea></div>
         <div class="field"><label>سياسة الخصوصية</label><textarea name="privacyPolicy">${esc(c.privacyPolicy || "")}</textarea></div>
         <div class="field"><label>الشروط والأحكام</label><textarea name="termsPolicy">${esc(c.termsPolicy || "")}</textarea></div>
       </div>
-      <button class="btn btn-primary" type="submit">حفظ المحتوى</button>
+
+      <div class="section-divider" style="margin-top:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+          <div>
+            <h3 style="margin:0">الأسئلة الشائعة والسياسات (سؤال وجواب)</h3>
+            <p class="small" style="margin:2px 0 0">عدّلي أي سؤال أو إجابة، أو ضيفي سؤال جديد — هيظهر مباشرة في صفحة السياسات.</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="addFaqBtn">+ إضافة سؤال جديد</button>
+        </div>
+        <div id="faqEditorList" style="display:grid;gap:12px">
+          ${faqList.map((item, idx) => `<div data-faq-row="${idx}" style="border:1px solid var(--line);border-radius:10px;padding:14px;background:#faf9f6">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong class="small">سؤال #${idx + 1}</strong>
+              <button type="button" class="btn btn-danger btn-sm" data-del-faq="${idx}">حذف</button>
+            </div>
+            <div class="field"><label>السؤال</label><input type="text" data-faq-q="${idx}" value="${esc(item.q || "")}" placeholder="اكتبي السؤال هنا..."></div>
+            <div class="field" style="margin-bottom:0"><label>الإجابة</label><textarea data-faq-a="${idx}" style="min-height:70px" placeholder="اكتبي الإجابة هنا...">${esc(item.a || "")}</textarea></div>
+          </div>`).join("")}
+        </div>
+      </div>
+
+      <button class="btn btn-primary" type="submit" style="margin-top:18px">حفظ المحتوى والأسئلة</button>
     </form>`;
   }
 
@@ -678,9 +707,34 @@
       })
     );
 
+    const collectFaqFromDom = () => {
+      const rows = document.querySelectorAll("[data-faq-row]");
+      return Array.from(rows).map((row) => ({
+        q: (row.querySelector("[data-faq-q]")?.value || "").trim(),
+        a: (row.querySelector("[data-faq-a]")?.value || "").trim(),
+      })).filter((item) => item.q || item.a);
+    };
+
+    document.getElementById("addFaqBtn")?.addEventListener("click", () => {
+      const current = collectFaqFromDom();
+      current.push({ q: "", a: "" });
+      state.settings.content = { ...(state.settings.content || {}), faq: current };
+      render();
+    });
+
+    document.querySelectorAll("[data-del-faq]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const current = collectFaqFromDom();
+        current.splice(Number(b.dataset.delFaq), 1);
+        state.settings.content = { ...(state.settings.content || {}), faq: current };
+        render();
+      })
+    );
+
     document.getElementById("contentForm")?.addEventListener("submit", async (e) => {
       e.preventDefault();
       const fd = new FormData(e.target);
+      const faq = collectFaqFromDom().filter((item) => item.q && item.a);
       const content = {
         heroEyebrow: fd.get("heroEyebrow") || "",
         heroTitle: fd.get("heroTitle") || "",
@@ -692,11 +746,12 @@
         returnPolicy: fd.get("returnPolicy") || "",
         privacyPolicy: fd.get("privacyPolicy") || "",
         termsPolicy: fd.get("termsPolicy") || "",
+        faq,
       };
       try {
         await saveSetting("content", content);
         state.settings.content = content;
-        notify("تم حفظ المحتوى والسياسات");
+        notify("تم حفظ المحتوى والأسئلة بنجاح");
       } catch (err) {
         notify(err.message, true);
       }
